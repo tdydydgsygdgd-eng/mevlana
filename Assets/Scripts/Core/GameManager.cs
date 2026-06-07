@@ -1,38 +1,79 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance;
 
-    public GameState currentState;
+    public GameObject gameOverPanel;
+    public GameObject pausePanel;
+
+    private bool isPaused = false;
 
     void Awake()
     {
-        Instance = this;
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else if (Instance != this)
+        {
+            DestroyImmediate(gameObject);
+            return;
+        }
     }
 
     void Start()
     {
-        currentState = GameState.Playing;
+        Time.timeScale = 1f;
+        if (gameOverPanel != null) gameOverPanel.SetActive(false);
+        if (pausePanel != null) pausePanel.SetActive(false);
     }
 
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            PauseGame();
+            if (gameOverPanel != null && gameOverPanel.activeSelf) return;
+            TogglePause();
         }
     }
 
-    public void PauseGame()
+    public void TogglePause()
     {
-        Time.timeScale = 0f;
-        currentState = GameState.Paused;
+        isPaused = !isPaused;
+        if (pausePanel != null)
+        {
+            pausePanel.SetActive(isPaused);
+            Time.timeScale = isPaused ? 0f : 1f;
+        }
+    }
+
+    public void ResumeGame()
+    {
+        isPaused = false;
+        if (pausePanel != null) pausePanel.SetActive(false);
+        Time.timeScale = 1f;
+    }
+
+    public void RestartGame()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    public void BalikKeMenu()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(0);
     }
 
     public void GameOver()
     {
-        Debug.Log("Game Over");
-        currentState = GameState.GameOver;
+        if (gameOverPanel != null)
+        {
+            gameOverPanel.SetActive(true);
+            Time.timeScale = 0f;
+        }
     }
 }
